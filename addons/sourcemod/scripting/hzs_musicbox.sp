@@ -161,6 +161,7 @@ void LoadClientCookies(int client)
 
 public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
 {
+    DestroyMusicSource();
     CreateMusicSource();
 
     for (int client = 1; client <= MaxClients; client++)
@@ -172,8 +173,20 @@ public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
         if (g_iClientTrack[client] >= 0)
             continue;
 
-        StartTrackForClient(client, PickNextTrack(client), false);
+        CreateTimer(0.2, Timer_DelayedStart, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
     }
+}
+
+public Action Timer_DelayedStart(Handle timer, int userid)
+{
+    int client = GetClientOfUserId(userid);
+    if (client <= 0 || !IsValidMusicClient(client))
+        return Plugin_Stop;
+    if (!g_bClientMusicStarted[client] || g_iClientTrack[client] >= 0)
+        return Plugin_Stop;
+
+    StartTrackForClient(client, PickNextTrack(client), false);
+    return Plugin_Stop;
 }
 
 public void Han_OnZombieCreated(int zombie)

@@ -48,6 +48,7 @@ void PrepIdleDetour()
 
     g_hIdleDetour = DHookCreateDetour(Address_Null, CallConv_THISCALL, ReturnType_Void, ThisPointer_CBaseEntity);
     DHookSetFromConf(g_hIdleDetour, gc, SDKConf_Signature, "CHostage_Idle");
+    DHookAddParam(g_hIdleDetour, HookParamType_Int);   // 1.12 零参数 detour 会在 DHookEnableDetour 崩溃，补占位参数
 
     if (!DHookEnableDetour(g_hIdleDetour, false, OnIdle_Pre))
         SetFailState("[hzs_zombieskill] Failed to enable CHostage_Idle detour");
@@ -55,7 +56,7 @@ void PrepIdleDetour()
     delete gc;
 }
 
-public MRESReturn OnIdle_Pre(int zombie)
+public MRESReturn OnIdle_Pre(int zombie, Handle hParams)
 {
     return MRES_Supercede;
 }
